@@ -7,8 +7,8 @@
 # non-expert tensors.
 import json, socket, struct, sys, time, zlib
 
-CKPT = "/home/agent/hf-weekend/pool-h/nemotron-3-nano-30b-a3b-bf16"
-SOCK = "/home/agent/hf-weekend/pool-h/card13/loader.sock"
+CKPT = "/local/workspace/pool-h/nemotron-3-nano-30b-a3b-bf16"
+SOCK = "/local/workspace/pool-h/card13/loader.sock"
 
 # Fast checksum for reporting (zlib crc32). The proof is exact byte
 # equality (raw == tb); the checksum is a compact fingerprint beside it.
@@ -47,7 +47,7 @@ class Client:
         self.s.sendall(b"STATS\n")
         return json.loads(self._line())
 
-sys.path.insert(0, "/home/agent/hf-weekend/pool-h/h1")
+sys.path.insert(0, "/local/workspace/pool-h/h1")
 import torch
 from safetensors import safe_open
 import json as _json
@@ -96,6 +96,6 @@ res = {"checked": len(names), "byte_identical": ok, "mismatches": bad,
        "fails": fails, "wall_s": round(time.time() - t0, 2),
        "daemon_stats": c.stats()}
 print(json.dumps(res, indent=1))
-with open("/home/agent/hf-weekend/pool-h/card13/runs/reader-verify.json", "w") as f:
+with open("/local/workspace/pool-h/card13/runs/reader-verify.json", "w") as f:
     json.dump(res, f, indent=1)
 print("VERIFY", "PASS" if bad == 0 else "FAIL")

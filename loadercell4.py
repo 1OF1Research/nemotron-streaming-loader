@@ -17,7 +17,7 @@
 # shipped path untouched. The daemon's cache is the frequency-ranked
 # resident core: LRU under a byte budget, warmed by prefill's fetches.
 import argparse, json, socket, sys, time
-sys.path.insert(0, "/home/agent/hf-weekend/pool-h/h1")
+sys.path.insert(0, "/local/workspace/pool-h/h1")
 import stubs
 stubs.install()
 import torch
@@ -27,8 +27,8 @@ if not torch.cuda.is_available():
     torch.cuda.stream = lambda stream=None: contextlib.nullcontext()
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-SOCK = "/home/agent/hf-weekend/pool-h/card13/loader.sock"
-CKPT = "/home/agent/hf-weekend/pool-h/nemotron-3-nano-30b-a3b-bf16"
+SOCK = "/local/workspace/pool-h/card13/loader.sock"
+CKPT = "/local/workspace/pool-h/nemotron-3-nano-30b-a3b-bf16"
 
 p = argparse.ArgumentParser()
 p.add_argument("--arm-dir", required=True)
@@ -43,7 +43,7 @@ p.add_argument("--retain", action="store_true",
                help="cell-side retention: keep bound expert weights in the cell across steps; fetch only misses from the daemon")
 p.add_argument("--retain-gib", type=float, default=0.0,
                help="cell-side retention budget in GiB (0 = unbounded); overflow evicts least-recently-bound whole experts")
-p.add_argument("--socket", default="/home/agent/hf-weekend/pool-h/card13/loader.sock")
+p.add_argument("--socket", default="/local/workspace/pool-h/card13/loader.sock")
 args = p.parse_args()
 torch.set_num_threads(args.threads)
 res = {"probe": "card13-loader", "threads": args.threads,
@@ -141,7 +141,7 @@ res["cpu_gib"] = round(sum(sizes.get(u, 0) for u, v in dmap.items() if v == "cpu
 t0 = time.time()
 model = AutoModelForCausalLM.from_pretrained(
     args.arm_dir, torch_dtype=torch.bfloat16, device_map=dmap,
-    offload_folder="/home/agent/hf-weekend/pool-h/card13/offload/loader",
+    offload_folder="/local/workspace/pool-h/card13/offload/loader",
     trust_remote_code=True, low_cpu_mem_usage=True)
 model.eval()
 res["load_s"] = round(time.time() - t0, 2)

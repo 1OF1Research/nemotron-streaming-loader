@@ -1,11 +1,11 @@
 #!/bin/bash
 # Card 13 stage 2 — H1-shape measured pair + identity run. Serial, never concurrent.
 set -u
-cd /home/agent/hf-weekend/pool-h/card13
+cd /local/workspace/pool-h/card13
 export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
-PY=/home/agent/hf-weekend/3a-rig/venv/bin/python
-CKPT=/home/agent/hf-weekend/pool-h/nemotron-3-nano-30b-a3b-bf16
-ARM=/home/agent/hf-weekend/pool-h/h1/arm-patched
+PY=/local/workspace/3a-rig/venv/bin/python
+CKPT=/local/workspace/pool-h/nemotron-3-nano-30b-a3b-bf16
+ARM=/local/workspace/pool-h/h1/arm-patched
 R=runs
 L=$R/stage2.log
 echo "STAGE2 START $(date -Is) hostname=$(hostname)" > $L
@@ -15,7 +15,7 @@ ps aux | grep -E "python|expert-loader" | grep -v grep >> $L || true
 # daemon fresh, 9 GB budget (same as stage 1)
 pkill -f expert-loader; sleep 1
 rm -f loader.sock
-./loader-rs/target/release/expert-loader "$CKPT" /home/agent/hf-weekend/pool-h/card13/loader.sock 9000000000 > $R/daemon-stage2.log 2>&1 &
+./loader-rs/target/release/expert-loader "$CKPT" /local/workspace/pool-h/card13/loader.sock 9000000000 > $R/daemon-stage2.log 2>&1 &
 sleep 3
 head -2 $R/daemon-stage2.log >> $L
 

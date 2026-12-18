@@ -2,7 +2,7 @@
 # Separate cell: patched arm bytes, device map BUDGET=0 (every block disk-offloaded),
 # 4 threads, max_new=1 (prefill 14 + 1 decode step). Controls untouched.
 import argparse, json, sys, time
-sys.path.insert(0, "/home/agent/hf-weekend/pool-h/h1")
+sys.path.insert(0, "/local/workspace/pool-h/h1")
 import stubs
 stubs.install()
 import torch
@@ -70,7 +70,7 @@ res["cpu_gib"] = round(sum(sizes.get(u, 0) for u, v in dmap.items() if v == "cpu
 t0 = time.time()
 model = AutoModelForCausalLM.from_pretrained(
     args.arm_dir, torch_dtype=torch.bfloat16, device_map=dmap,
-    offload_folder="/home/agent/hf-weekend/pool-h/card13/offload/probe",
+    offload_folder="/local/workspace/pool-h/card13/offload/probe",
     trust_remote_code=True, low_cpu_mem_usage=True)
 model.eval()
 res["load_s"] = round(time.time() - t0, 2)
